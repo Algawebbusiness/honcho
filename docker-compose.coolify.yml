@@ -1,0 +1,42 @@
+# Honcho on Coolify (Algaweb, jslim02).
+# Postgres (pgvector) and Redis run as separate Coolify databases on the
+# shared "coolify" network; their URLs come from Coolify env variables.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    entrypoint: ["sh", "docker/entrypoint.sh"]
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    environment:
+      - DB_CONNECTION_URI=${DB_CONNECTION_URI}
+      - CACHE_URL=${CACHE_URL}
+      - CACHE_ENABLED=${CACHE_ENABLED:-true}
+      - AUTH_USE_AUTH=${AUTH_USE_AUTH:-true}
+      - AUTH_JWT_SECRET=${AUTH_JWT_SECRET}
+      - LLM_OPENAI_API_KEY=${LLM_OPENAI_API_KEY}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    restart: unless-stopped
+
+  deriver:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    entrypoint: ["/app/.venv/bin/python", "-m", "src.deriver"]
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      - DB_CONNECTION_URI=${DB_CONNECTION_URI}
+      - CACHE_URL=${CACHE_URL}
+      - CACHE_ENABLED=${CACHE_ENABLED:-true}
+      - LLM_OPENAI_API_KEY=${LLM_OPENAI_API_KEY}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    restart: unless-stopped
