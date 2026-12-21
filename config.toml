@@ -1,0 +1,68 @@
+# Algaweb Honcho (Coolify). Only overrides; everything else uses defaults in src/config.py.
+# Dialectic (reasoning/chat) runs on Mistral 5 Flash with reasoning; deriver, summary,
+# dream and embeddings stay on the OpenAI defaults. Mistral supports reasoning_effort
+# low | high | max only. MISTRAL_API_KEY comes from the Coolify environment.
+# Mistral counts reasoning tokens in max_tokens, hence the higher minimal-level cap.
+
+[dialectic.levels.minimal]
+MAX_TOOL_ITERATIONS = 1
+MAX_OUTPUT_TOKENS = 2000
+TOOL_CHOICE = "auto"
+
+[dialectic.levels.minimal.model_config]
+transport = "openai"
+model = "mistral-5-flash"
+thinking_effort = "low"
+
+[dialectic.levels.minimal.model_config.overrides]
+base_url = "https://api.mistral.ai/v1"
+api_key_env = "MISTRAL_API_KEY"
+
+[dialectic.levels.low]
+MAX_TOOL_ITERATIONS = 5
+TOOL_CHOICE = "auto"
+
+[dialectic.levels.low.model_config]
+transport = "openai"
+model = "mistral-5-flash"
+thinking_effort = "low"
+
+[dialectic.levels.low.model_config.overrides]
+base_url = "https://api.mistral.ai/v1"
+api_key_env = "MISTRAL_API_KEY"
+
+[dialectic.levels.medium]
+MAX_TOOL_ITERATIONS = 2
+
+[dialectic.levels.medium.model_config]
+transport = "openai"
+model = "mistral-5-flash"
+thinking_effort = "high"
+
+[dialectic.levels.medium.model_config.overrides]
+base_url = "https://api.mistral.ai/v1"
+api_key_env = "MISTRAL_API_KEY"
+
+[dialectic.levels.high]
+MAX_TOOL_ITERATIONS = 4
+
+[dialectic.levels.high.model_config]
+transport = "openai"
+model = "mistral-5-flash"
+thinking_effort = "high"
+
+[dialectic.levels.high.model_config.overrides]
+base_url = "https://api.mistral.ai/v1"
+api_key_env = "MISTRAL_API_KEY"
+
+[dialectic.levels.max]
+MAX_TOOL_ITERATIONS = 10
+
+[dialectic.levels.max.model_config]
+transport = "openai"
+model = "mistral-5-flash"
+thinking_effort = "max"
+
+[dialectic.levels.max.model_config.overrides]
+base_url = "https://api.mistral.ai/v1"
+api_key_env = "MISTRAL_API_KEY"

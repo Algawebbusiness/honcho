@@ -24,6 +24,7 @@ from .backends.anthropic import AnthropicBackend
 from .backends.gemini import GeminiBackend
 from .backends.openai import OpenAIBackend
 from .credentials import default_transport_api_key
+from .mistral_compat import is_mistral_base_url, mistral_http_client
 from .history_adapters import (
     AnthropicHistoryAdapter,
     GeminiHistoryAdapter,
@@ -96,6 +97,8 @@ def get_openai_override_client(
         api_key=api_key,
         base_url=base_url,
         default_headers=_default_headers_for(base_url),
+        # Mistral returns reasoning output as content chunks; normalize to OpenAI shape.
+        http_client=mistral_http_client() if is_mistral_base_url(base_url) else None,
     )
 
 
