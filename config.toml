@@ -1,6 +1,6 @@
 # Algaweb Honcho (Coolify). Only overrides; everything else uses defaults in src/config.py.
-# Dialectic (reasoning/chat) runs on Mistral 5 Flash with reasoning; deriver, summary,
-# dream and embeddings stay on the OpenAI defaults. Mistral supports reasoning_effort
+# Dialectic, deriver and dream run on Mistral 5 Flash (see bottom); summaries and
+# embeddings stay on OpenAI (summary word limit is tied to max_tokens). Mistral supports reasoning_effort
 # low | high | max only. MISTRAL_API_KEY comes from the Coolify environment.
 # Mistral counts reasoning tokens in max_tokens, hence the higher minimal-level cap.
 
@@ -64,5 +64,38 @@ model = "mistral-5-flash"
 thinking_effort = "max"
 
 [dialectic.levels.max.model_config.overrides]
+base_url = "https://api.mistral.ai/v1"
+api_key_env = "MISTRAL_API_KEY"
+
+# 2026-12-22: deriver and dream moved from OpenAI gpt-5.4-mini to Mistral 5 Flash
+# (about 3.5x cheaper input, 7.5x cheaper output). Low reasoning is enough for extraction
+# (tested: valid structured output, ~3 s); the dream specialists get high.
+
+[deriver.model_config]
+transport = "openai"
+model = "mistral-5-flash"
+thinking_effort = "low"
+# Mistral counts reasoning in max_tokens; the 2500 default would cut long extractions.
+max_output_tokens = 8000
+
+[deriver.model_config.overrides]
+base_url = "https://api.mistral.ai/v1"
+api_key_env = "MISTRAL_API_KEY"
+
+[dream.deduction_model_config]
+transport = "openai"
+model = "mistral-5-flash"
+thinking_effort = "high"
+
+[dream.deduction_model_config.overrides]
+base_url = "https://api.mistral.ai/v1"
+api_key_env = "MISTRAL_API_KEY"
+
+[dream.induction_model_config]
+transport = "openai"
+model = "mistral-5-flash"
+thinking_effort = "high"
+
+[dream.induction_model_config.overrides]
 base_url = "https://api.mistral.ai/v1"
 api_key_env = "MISTRAL_API_KEY"
